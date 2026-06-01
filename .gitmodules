@@ -1,0 +1,6 @@
+[submodule "flexo-mms-deployment"]
+	path = flexo-mms-deployment
+	url = https://github.com/Open-MBEE/flexo-mms-deployment.git
+[submodule "multi-agent-dg"]
+	path = multi-agent-dg
+	url = https://github.com/DynamicalSystemsGroup/multi-agent-dg.git

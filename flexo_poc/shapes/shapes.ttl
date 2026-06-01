@@ -1,0 +1,146 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dg:   <http://example.org/dg/1.0/> .
+@prefix eng:  <http://example.org/eng/1.0/> .
+
+# QS-1: Question shape
+dg:QuestionShape a sh:NodeShape ;
+    sh:targetClass dg:Question ;
+    sh:property [
+        sh:path dg:content ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "QS-1: Question must have exactly one dg:content (xsd:string)."
+    ] ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "QS-1: Question must have exactly one rdfs:label (xsd:string)."
+    ] .
+
+# CS-1: Claim shape
+dg:ClaimShape a sh:NodeShape ;
+    sh:targetClass dg:Claim ;
+    sh:property [
+        sh:path dg:content ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "CS-1: Claim must have exactly one dg:content (xsd:string)."
+    ] ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "CS-1: Claim must have exactly one rdfs:label (xsd:string)."
+    ] .
+
+# ES-1: Evidence shape
+dg:EvidenceShape a sh:NodeShape ;
+    sh:targetClass dg:Evidence ;
+    sh:property [
+        sh:path dg:content ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "ES-1: Evidence must have exactly one dg:content (xsd:string)."
+    ] ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "ES-1: Evidence must have exactly one rdfs:label (xsd:string)."
+    ] .
+
+# ES-2: Evidence relation shape
+dg:EvidenceRelationShape a sh:NodeShape ;
+    sh:targetClass dg:Evidence ;
+    sh:or (
+        [ sh:property [ sh:path dg:supports ; sh:minCount 1 ;
+                        sh:message "ES-2: Evidence must support, oppose, or inform at least one node." ] ]
+        [ sh:property [ sh:path dg:opposes  ; sh:minCount 1 ;
+                        sh:message "ES-2: Evidence must support, oppose, or inform at least one node." ] ]
+        [ sh:property [ sh:path dg:informs  ; sh:minCount 1 ;
+                        sh:message "ES-2: Evidence must support, oppose, or inform at least one node." ] ]
+    ) .
+
+# SS-1: Source shape
+dg:SourceShape a sh:NodeShape ;
+    sh:targetClass dg:Source ;
+    sh:property [
+        sh:path dg:content ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "SS-1: Source must have exactly one dg:content (xsd:string)."
+    ] ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "SS-1: Source must have exactly one rdfs:label (xsd:string)."
+    ] .
+
+# IS-1: Ingested node shape
+dg:IngestedNodeShape a sh:NodeShape ;
+    sh:targetClass dg:IngestedNode ;
+    sh:property [
+        sh:path prov:wasAttributedTo ; sh:minCount 1 ;
+        sh:message "IS-1: Ingested node must carry prov:wasAttributedTo."
+    ] ;
+    sh:property [
+        sh:path dg:ingestedAt ; sh:minCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "IS-1: Ingested node must carry dg:ingestedAt (xsd:dateTime)."
+    ] .
+
+# DS-1: Decision shape
+eng:DecisionShape a sh:NodeShape ;
+    sh:targetClass eng:Decision ;
+    sh:property [
+        sh:path dg:content ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "DS-1: Decision must have exactly one dg:content (xsd:string)."
+    ] ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "DS-1: Decision must have exactly one rdfs:label (xsd:string)."
+    ] ;
+    sh:property [
+        sh:path eng:decision ; sh:minCount 1 ;
+        sh:class dg:Question ;
+        sh:message "DS-1: Decision must resolve at least one dg:Question via eng:decision."
+    ] ;
+    sh:property [
+        sh:path eng:justification ; sh:minCount 1 ;
+        sh:class dg:DiscourseNode ;
+        sh:message "DS-1: Decision must carry at least one eng:justification."
+    ] ;
+    sh:property [
+        sh:path eng:decisionStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in ( "provisional"^^xsd:string "final"^^xsd:string "superseded"^^xsd:string ) ;
+        sh:message "DS-1: Decision must have decisionStatus of provisional, final, or superseded."
+    ] .
+
+# AS-1: Assumption shape
+eng:AssumptionShape a sh:NodeShape ;
+    sh:targetClass eng:Assumption ;
+    sh:property [
+        sh:path eng:assumptionScope ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "AS-1: Assumption must declare exactly one eng:assumptionScope."
+    ] .
+
+# OP-1: Opens/Decision disjoint constraint
+eng:OpensDisjointShape a sh:NodeShape ;
+    sh:targetClass eng:Decision ;
+    sh:sparql [
+        sh:message "OP-1: eng:opens and eng:decision must not target the same dg:Question." ;
+        sh:prefixes [
+            sh:declare [
+                sh:prefix "eng" ;
+                sh:namespace "http://example.org/eng/1.0/"^^xsd:anyURI
+            ]
+        ] ;
+        sh:select """
+            SELECT $this ?question
+            WHERE {
+                $this eng:decision ?question .
+                $this eng:opens   ?question .
+            }
+        """ ;
+    ] .

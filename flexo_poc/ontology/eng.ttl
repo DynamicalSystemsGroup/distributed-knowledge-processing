@@ -1,0 +1,71 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dg:   <http://example.org/dg/1.0/> .
+@prefix eng:  <http://example.org/eng/1.0/> .
+
+<http://example.org/eng/1.0/>
+    a owl:Ontology ;
+    owl:imports <http://example.org/dg/1.0/> ;
+    rdfs:label "Engineering Design Rationale Extension" ;
+    rdfs:comment "Extends dg: with Decision nodes and engineering-closure relations." ;
+    owl:versionInfo "1.0.0" .
+
+# Node class
+
+eng:Decision a owl:Class ;
+    rdfs:subClassOf dg:DiscourseNode ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Decision" ;
+    rdfs:comment "A concrete, committed engineering choice that resolves a design question." .
+
+# Status vocabulary
+
+eng:decisionStatus a owl:DatatypeProperty ;
+    rdfs:domain eng:Decision ;
+    rdfs:range  xsd:string ;
+    rdfs:label  "decision status" ;
+    rdfs:comment "One of: provisional, final, superseded." .
+
+# Relations
+
+eng:decision a owl:ObjectProperty ;
+    rdfs:domain eng:Decision ;
+    rdfs:range  dg:Question ;
+    rdfs:label  "decision" ;
+    rdfs:comment "A decision resolves (closes) a design question." .
+
+eng:opens a owl:ObjectProperty ;
+    rdfs:domain eng:Decision ;
+    rdfs:range  dg:Question ;
+    rdfs:label  "opens" ;
+    rdfs:comment "A decision opens a downstream design question." .
+
+eng:justification a owl:ObjectProperty ;
+    rdfs:domain eng:Decision ;
+    rdfs:range  dg:DiscourseNode ;
+    rdfs:label  "justification" ;
+    rdfs:comment "A decision is grounded in claims, evidence, assumptions, or sources." .
+
+eng:option a owl:ObjectProperty ;
+    rdfs:domain dg:Claim ;
+    rdfs:range  dg:Question ;
+    rdfs:label  "option" ;
+    rdfs:comment "Links a Claim representing a candidate solution to the design Question." .
+
+# Assumption class
+
+eng:Assumption a owl:Class ;
+    rdfs:subClassOf dg:Claim ;
+    rdfs:label "Assumption" ;
+    rdfs:comment "A proposition accepted without requiring further Evidence within the declared scope." .
+
+# Assumption datatype property
+
+eng:assumptionScope a owl:DatatypeProperty ;
+    rdfs:domain eng:Assumption ;
+    rdfs:range  xsd:string ;
+    rdfs:label  "assumption scope" ;
+    rdfs:comment "Declares the analysis scope within which this assumption is accepted." .

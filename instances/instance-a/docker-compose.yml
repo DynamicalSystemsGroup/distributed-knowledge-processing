@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+
+  openldap-server:
+    image: bitnamilegacy/openldap:2.6.4
+    hostname: instance-a-openldap-server
+    container_name: instance-a-openldap-server
+    ports:
+      - 1389:1389
+    environment:
+      - LDAP_PORT_NUMBER=1389
+      - LDAP_ROOT=dc=example,dc=org
+      - LDAP_ADMIN_USERNAME=admin
+      - LDAP_ADMIN_PASSWORD=adminpassword
+      - LDAP_USERS=user01,user02
+      - LDAP_USER_DC=users
+      - LDAP_GROUP=group01
+      - LDAP_PASSWORDS=password1,password2
+
+  quad-store-server:
+    image: atomgraph/fuseki:4.6
+    hostname: instance-a-quad-server
+    container_name: instance-a-quad-server
+    env_file:
+      - ./env/flexo-mms-quad-store.env
+    command: --file=/tmp/mount/cluster.trig --update /ds
+    volumes:
+      - ./mount:/tmp/mount
+    ports:
+      - 3030:3030
+
+  minio-server:
+    image: quay.io/minio/minio
+    hostname: instance-a-minio-server
+    container_name: instance-a-minio-server
+    environment:
+      - MINIO_ROOT_USER=admintest
+      - MINIO_ROOT_PASSWORD=admintest
+    command: server /tmp/data
+    ports:
+      - 9000:9000
+
+  auth-service:
+    image: openmbee/flexo-mms-auth-service:latest
+    hostname: instance-a-auth-service
+    container_name: instance-a-auth-service
+    env_file:
+      - ./env/flexo-mms-jwt.env
+      - ./env/flexo-mms-auth.env
+    depends_on:
+      - openldap-server
+      - quad-store-server
+    ports:
+      - 8082:8080
+
+  store-service:
+    image: openmbee/flexo-mms-store-service:v0.2.0
+    hostname: instance-a-store-service
+    container_name: instance-a-store-service
+    env_file:
+      - ./env/flexo-mms-jwt.env
+      - ./env/flexo-mms-store.env
+    depends_on:
+      - minio-server
+    ports:
+      - 8081:8080
+
+  layer1-service:
+    image: openmbee/flexo-mms-layer1-service:v0.3.0
+    hostname: instance-a-layer1-service
+    container_name: instance-a-layer1-service
+    env_file:
+      - ./env/flexo-mms-jwt.env
+      - ./env/flexo-mms-layer1.env
+    depends_on:
+      - store-service
+      - auth-service
+      - quad-store-server
+    ports:
+      - 8080:8080
+
+networks:
+  default:
+    name: flexo-mms-instance-a-network
+    driver: bridge

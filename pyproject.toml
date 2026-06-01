@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "flexo-poc"
+version = "0.1.0"
+description = "Polycentric Discourse Graph POC on Flexo MMS"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Distributed Knowledge Processing Team"}
+]
+dependencies = [
+    "requests>=2.28.0",
+    "rdflib>=7.0.0",
+    "pyshacl>=0.25.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["flexo_poc"]
+
+[tool.pytest.ini_options]
+testpaths = ["flexo_poc/tests"]
+pythonpath = ["."]
