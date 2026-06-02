@@ -1,3 +1,107 @@
+# Session Log: 2026-06-01
+
+## Actions Taken
+
+### 1. Test Suite Creation
+- Created comprehensive test suite for flexo_poc package
+- **Unit tests (106 tests, no Flexo required):**
+  - `test_config.py` - 22 tests for instance configuration, constants, paths
+  - `test_operations.py` - 22 tests for SPARQL prefixes, URL building, node ID generation
+  - `test_policy.py` - 18 tests for DISCOURSE_PREDICATES, edge-bounded CONSTRUCT builder
+  - `test_sharing.py` - 11 tests for provenance injection, timestamp handling
+  - `test_validation.py` - 17 tests for ontology loading, SHACL shapes, validation
+- **Integration tests (require Flexo):**
+  - `test_integration.py` - 18 tests for auth, setup, node ops, queries, orchestrator
+  - `test_policy_enforcement.py` - 15 tests for allowed/disallowed information verification
+- **Test fixtures:**
+  - `conftest.py` - Flexo gating mechanism (`requires_flexo`, `requires_alice`, `requires_bob`)
+
+### 2. Git Repository Setup
+- Initialized git repository in distributed-knowledge-processing
+- Converted direct repo clones to **git submodules**:
+  - `flexo-mms-deployment` → https://github.com/Open-MBEE/flexo-mms-deployment.git @ 96a9d3e
+  - `multi-agent-dg` → https://github.com/DynamicalSystemsGroup/multi-agent-dg.git @ 84fbf30
+- Created `.gitmodules` file
+
+### 3. Repository Reorganization
+- Moved `tests/` → `flexo_poc/tests/` (tests now part of package)
+- Renamed `design/` → `designs/` (anticipating multiple POCs)
+- Moved `SESSION_LOG.md` → `logs/SESSION_LOG.md`
+- Renamed `design/assets/` → `designs/tmp/` (excluded from repo)
+- Updated imports in test files (`from flexo_poc.tests.conftest import ...`)
+- Added `flexo_poc/tests/__init__.py` for importability
+- Updated `pyproject.toml` testpaths
+- Updated `README.md` path references
+
+### 4. Gitignore Configuration
+- Created comprehensive `.gitignore` for Python projects
+- Added Claude Code section (`tmpclaude-*`, `.claude/`)
+- Added `designs/tmp/` exclusion (141MB video file)
+
+### 5. Initial Commit
+- Created initial commit `73ae249` with 36 files, 7472 insertions
+- Commit includes submodule references, not full clones
+
+---
+
+## Decisions Made
+
+| Decision | Rationale |
+|----------|-----------|
+| **Git submodules** | Reference external repos without duplicating code; tracks specific commits |
+| **Tests under flexo_poc/** | Anticipates multiple POCs in repo; keeps POC-specific tests together |
+| **designs/ (plural)** | Anticipates second POC (distributed-dg-poc) with its own design docs |
+| **Exclude design assets** | 141MB video too large for git; design docs are sufficient |
+| **Include SESSION_LOG.md** | Development history is valuable; moved to logs/ folder |
+
+---
+
+## Files Structure (Post-Reorganization)
+
+```
+distributed-knowledge-processing/
+├── .gitignore
+├── .gitmodules
+├── CLAUDE.md
+├── README.md
+├── pyproject.toml
+├── designs/
+│   ├── DESIGN-flexo-poc.md
+│   ├── distributed-knowledge-processing-poc-desing.md
+│   └── tmp/                           # Excluded (large files)
+├── flexo_poc/
+│   ├── __init__.py
+│   ├── auth.py, config.py, operations.py, orchestrator.py
+│   ├── policy.py, sharing.py, validation.py
+│   ├── ontology/
+│   ├── shapes/
+│   └── tests/
+│       ├── __init__.py
+│       ├── conftest.py
+│       └── test_*.py (8 files)
+├── instances/
+│   ├── instance-a/
+│   └── instance-b/
+├── logs/
+│   └── SESSION_LOG.md
+├── scripts/
+│   ├── demo.py
+│   └── setup_instances.py
+├── flexo-mms-deployment              # Submodule
+└── multi-agent-dg                     # Submodule
+```
+
+---
+
+## Next Steps
+
+1. **Push to GitHub**: `gh repo create DynamicalSystemsGroup/distributed-knowledge-processing --private --source=. --push`
+2. **Clone instructions**: `git clone --recurse-submodules <url>`
+3. **Run integration tests** with live Flexo instances
+
+---
+---
+
 # Session Log: 2026-05-29
 
 ## Actions Taken
