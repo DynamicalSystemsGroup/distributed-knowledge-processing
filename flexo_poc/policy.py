@@ -93,7 +93,9 @@ def declare_sharing_policy(
     grantee_uri : str
         URI of the agent being granted access.
     include_types : list[str]
-        RDF types to export in full (full URIs or prefixed names).
+        RDF types to export in full. Pass full URIs (recommended); prefixed names
+        work only for prefixes declared in SPARQL_PREFIXES (dg:, eng:, etc.) — other
+        vocabularies (e.g. ant:) must be passed as full URIs.
     exclude_nodes : list[str], optional
         Node URIs to explicitly exclude.
     edge_predicates : list[str], optional

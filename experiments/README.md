@@ -3,8 +3,8 @@
 This directory holds reproducible experiments for the polycentric knowledge-processing POC, each
 with its own reproducibility guide, captured reference output, and learnings. The practice mirrors
 the experiments structure in
-[flexo-conflict-resolution-policy-research](https://github.com/) (top-level index + per-experiment
-`README.md` + dated `run-output-*.log`).
+[flexo-conflict-resolution-policy-research](https://github.com/Open-MBEE/flexo-conflict-resolution-policy-research)
+(top-level index + per-experiment `README.md` + dated `run-output-*.log`).
 
 Each experiment directory contains:
 - `README.md` — reproducibility guide (prerequisites, exact commands, expected output, troubleshooting)

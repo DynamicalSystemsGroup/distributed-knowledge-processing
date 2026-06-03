@@ -35,7 +35,10 @@ def hosted_token() -> str:
         sys.exit(f"[FAIL] {env} not found; expected try-layer1_bearer=...")
     for line in env.read_text().splitlines():
         if line.strip().startswith("try-layer1_bearer="):
-            return line.split("=", 1)[1].strip().strip('"').strip("'")
+            value = line.split("=", 1)[1].strip().strip('"').strip("'")
+            if not value:
+                sys.exit("[FAIL] try-layer1_bearer is present but empty in .env")
+            return value
     sys.exit("[FAIL] try-layer1_bearer not in .env")
 
 

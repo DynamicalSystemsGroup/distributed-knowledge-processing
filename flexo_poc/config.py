@@ -12,7 +12,20 @@ from typing import Optional
 # on Apple Silicon) needs a much larger value (e.g. 300) because each layer1
 # write runs several SPARQL inspect queries against Fuseki, and a request killed
 # mid-write can leave Fuseki spinning on a held transaction.
-HTTP_TIMEOUT = int(os.environ.get("FLEXO_HTTP_TIMEOUT", "60"))
+def _parse_http_timeout(default: int = 60) -> int:
+    """Parse FLEXO_HTTP_TIMEOUT, falling back to the default on bad/non-positive
+    values rather than raising at import time."""
+    raw = os.environ.get("FLEXO_HTTP_TIMEOUT")
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
+HTTP_TIMEOUT = _parse_http_timeout()
 
 
 @dataclass(frozen=True)
