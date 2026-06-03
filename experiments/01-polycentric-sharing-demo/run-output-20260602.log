@@ -1,0 +1,224 @@
+
+============================================================
+Polycentric Discourse Graph Demo
+============================================================
+
+Scenario: Lunar Transfer Stage Propulsion Trade Study
+
+Alice (Systems Architecture) builds a discourse graph about
+propulsion architecture selection and shares evidence with
+Bob (Propulsion Subsystem) who uses it in his own analysis.
+
+Authenticating...
+  [OK] Both instances authenticated
+
+============================================================
+Act 1: Alice Builds Her Discourse Graph
+============================================================
+
+Creating Question Q1: Propulsion Architecture...
+  Created: http://alice.example.org/node/question-dcb10cdd
+
+Creating Claim C1: Chemical Bipropellant Baseline...
+  Created: http://alice.example.org/node/claim-03c1731e
+
+Creating Evidence E1: Delta-V Budget...
+  Created: http://alice.example.org/node/evidence-9b1a59c5
+
+Creating Evidence E2: Schedule Constraint (will be hidden from Bob)...
+  Created: http://alice.example.org/node/evidence-b5d5dd5f
+
+Creating Decision D1: Architecture Selection...
+  Created: http://alice.example.org/node/decision-7a75d951
+
+Creating Question Q2: Nozzle Material (opened by D1)...
+  Created: http://alice.example.org/node/question-89409c9d
+
+Adding discourse edges...
+  E1 --supports--> C1
+  E1 --informs--> Q1
+  E2 --supports--> C1
+  D1 --decision--> Q1
+  D1 --justification--> C1
+  D1 --opens--> Q2
+
+Alice's discourse graph:
+  Q1 (PropArch)
+    ^
+    |--informs-- E1 (DeltaV)
+    |            |
+    |            +--supports--> C1 (ChemBiprop)
+    |                           ^
+    |                           |
+    +--decision-- D1 -----------+--justification
+                  |
+                  +--opens--> Q2 (NozzleMaterial)
+
+  [Hidden from Bob: E2 (Schedule) --supports--> C1]
+
+============================================================
+Act 2: Alice Declares Sharing Policy
+============================================================
+
+Declaring policy 'evidence-sharing'...
+  Include types: dg:Evidence
+  Exclude nodes: http://alice.example.org/node/evidence-b5d5dd5f (Schedule)
+
+  Created policy: http://alice.example.org/policy/evidence-sharing
+
+Policy definition (from Alice's policies branch):
+  Grantee: http://bob.example.org/agent
+  Source graph: http://alice.example.org/graph/local
+  Include types: ['http://example.org/dg/1.0/Evidence']
+  Exclude nodes: ['http://alice.example.org/node/evidence-b5d5dd5f']
+
+============================================================
+Act 3: Alice Shares Evidence with Bob
+============================================================
+
+Executing share operation...
+  1. Export from Alice based on policy
+  2. Add provenance triples
+  3. Ingest into Bob's ingested-alice branch
+
+  Ingested graph URI: http://bob.example.org/graph/ingested-alice
+
+SPARQL CONSTRUCT query used for export:
+----------------------------------------
+  
+  PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+  PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+  PREFIX prov: <http://www.w3.org/ns/prov#>
+  PREFIX dg:   <http://example.org/dg/1.0/>
+  PREFIX eng:  <http://example.org/eng/1.0/>
+  PREFIX dct:  <http://purl.org/dc/terms/>
+  PREFIX mms:  <https://mms.openmbee.org/rdf/ontology/>
+  
+  
+  CONSTRUCT {
+      ?node ?p ?o .
+  }
+  WHERE {
+      # Node must be of included type
+      ?node a ?type .
+      FILTER(?type IN (<http://example.org/dg/1.0/Evidence>))
+  
+      # Node must not be excluded
+      FILTER(?node NOT IN (<http://alice.example.org/node/evidence-b5d5dd5f>))
+  
+      # Get all properties of the node
+      ?node ?p ?o .
+  
+      # Edge-bounding: if predicate is a discourse relation, object must also be permitted
+      FILTER(
+          isLiteral(?o) ||
+          ?p NOT IN (<http://example.org/eng/1.0/justification>, <http://example.org/eng/1.0/decision>, <http://example.org/dg/1.0/opposes>, <http://example.org/dg/1.0/informs>, <http://example.org/eng/1.0/option>, <http://example.org/eng/1.0/opens>, <http://example.org/dg/1.0/supports>) ||
+  ...
+----------------------------------------
+
+============================================================
+Act 4: Bob Verifies Ingested Data
+============================================================
+
+Fetching Bob's ingested-alice branch...
+
+Ingested data (first 40 lines):
+----------------------------------------
+  @prefix dct:          <http://purl.org/dc/terms/> .
+  @prefix dg:           <http://example.org/dg/1.0/> .
+  @prefix eng:          <http://example.org/eng/1.0/> .
+  @prefix m:            <http://instance-b-layer1-service/> .
+  @prefix m-graph:      <http://instance-b-layer1-service/graphs/> .
+  @prefix m-group:      <http://instance-b-layer1-service/groups/> .
+  @prefix m-object:     <http://instance-b-layer1-service/objects/> .
+  @prefix m-org:        <http://instance-b-layer1-service/orgs/> .
+  @prefix m-policy:     <http://instance-b-layer1-service/policies/> .
+  @prefix m-user:       <http://instance-b-layer1-service/users/> .
+  @prefix ma:           <http://instance-b-layer1-service/graphs/AccessControl.> .
+  @prefix mms:          <https://mms.openmbee.org/rdf/ontology/> .
+  @prefix mms-datatype: <https://mms.openmbee.org/rdf/datatypes/> .
+  @prefix mms-object:   <https://mms.openmbee.org/rdf/objects/> .
+  @prefix mms-txn:      <https://mms.openmbee.org/rdf/ontology/txn.> .
+  @prefix mo:           <http://instance-b-layer1-service/orgs/discourse> .
+  @prefix mor:          <http://instance-b-layer1-service/orgs/discourse/repos/knowledge> .
+  @prefix mor-artifact: <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/artifacts/> .
+  @prefix mor-branch:   <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/branches/> .
+  @prefix mor-commit:   <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/commits/> .
+  @prefix mor-graph:    <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/graphs/> .
+  @prefix mor-lock:     <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/locks/> .
+  @prefix mor-snapshot: <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/snapshots/> .
+  @prefix mora:         <urn:mms:never> .
+  @prefix morb:         <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/branches/ingested-alice> .
+  @prefix morc:         <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/commits/7c7a6c2c-58ca-4f5b-9e37-2603d0c02913> .
+  @prefix morc-data:    <http://instance-b-layer1-service/orgs/discourse/repos/knowledge/commits/7c7a6c2c-58ca-4f5b-9e37-2603d0c02913/data/> .
+  @prefix mord:         <urn:mms:never> .
+  @prefix morl:         <urn:mms:never> .
+  @prefix mors:         <urn:mms:never> .
+  @prefix mt:           <http://instance-b-layer1-service/transactions/7c7a6c2c-58ca-4f5b-9e37-2603d0c02913> .
+  @prefix mu:           <http://instance-b-layer1-service/users/ldap/user/user01> .
+  @prefix owl:          <http://www.w3.org/2002/07/owl#> .
+  @prefix prov:         <http://www.w3.org/ns/prov#> .
+  @prefix rdf:          <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+  @prefix rdfs:         <http://www.w3.org/2000/01/rdf-schema#> .
+  @prefix xsd:          <http://www.w3.org/2001/XMLSchema#> .
+  
+  <http://alice.example.org/node/evidence-9b1a59c5>
+          rdf:type              dg:Evidence , dg:IngestedNode ;
+  ...
+----------------------------------------
+
+Verification:
+  [OK] E1 (DeltaV) is present
+  [OK] E2 (Schedule) is NOT present (correctly excluded)
+  [OK] Provenance triples present (prov:wasAttributedTo)
+  [OK] Nodes marked as dg:IngestedNode
+
+============================================================
+Act 5: Bob Uses Shared Evidence
+============================================================
+
+Bob creates his own discourse graph...
+
+Creating Question Q3: Thermal Protection...
+  Created: http://bob.example.org/node/question-b2061c5f
+
+Creating Claim C2: Active Cooling Required...
+  Created: http://bob.example.org/node/claim-ea91cbb3
+
+Bob's analysis builds on Alice's shared evidence:
+  - E1 (Delta-V: 3.2 km/s) informs his thermal protection question
+  - Bob can cite this evidence with full provenance to Alice
+
+============================================================
+Demo Complete
+============================================================
+
+Summary of polycentric sharing:
+
+1. Alice and Bob operate INDEPENDENT Flexo instances
+   - Alice: http://localhost:8080
+   - Bob: http://localhost:8180
+
+2. Alice EXPLICITLY declared what to share via policy
+   - Included: dg:Evidence nodes
+   - Excluded: E2 (Schedule) - proprietary information
+
+3. Edge-bounding AUTOMATICALLY protected related data
+   - E2's 'supports' edge to C1 was NOT exported
+   - Only edges where BOTH endpoints are permitted are shared
+
+4. Bob received data with PROVENANCE
+   - prov:wasAttributedTo alice:agent
+   - dg:ingestedAt <timestamp>
+   - rdf:type dg:IngestedNode
+
+5. Bob's ingested branch is IMMUTABLE
+   - It's a read-only mirror of what Alice shared
+   - To modify, Bob must copy to his local graph
+
+This demonstrates POLYCENTRIC knowledge processing:
+  - Each agent maintains full autonomy over their data
+  - Sharing is explicit, policy-controlled, and auditable
+  - Provenance tracks knowledge flow across organizational boundaries

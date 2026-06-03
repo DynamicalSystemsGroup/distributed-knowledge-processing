@@ -1,7 +1,17 @@
 """Instance configuration for Flexo MMS deployments."""
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
+
+
+# HTTP client timeout (seconds) for all Flexo API calls. Override via the
+# FLEXO_HTTP_TIMEOUT env var. Defaults to 60s, which is fine for a native
+# deployment; running the amd64 Flexo images under QEMU emulation (e.g. Colima
+# on Apple Silicon) needs a much larger value (e.g. 300) because each layer1
+# write runs several SPARQL inspect queries against Fuseki, and a request killed
+# mid-write can leave Fuseki spinning on a held transaction.
+HTTP_TIMEOUT = int(os.environ.get("FLEXO_HTTP_TIMEOUT", "60"))
 
 
 @dataclass(frozen=True)

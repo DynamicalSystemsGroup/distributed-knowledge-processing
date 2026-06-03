@@ -10,7 +10,7 @@ from typing import Optional
 
 import requests
 
-from flexo_poc.config import InstanceConfig, POLICIES_BRANCH, MAIN_BRANCH
+from flexo_poc.config import InstanceConfig, POLICIES_BRANCH, MAIN_BRANCH, HTTP_TIMEOUT
 from flexo_poc.auth import auth_headers
 from flexo_poc.operations import (
     FlexoError,
@@ -93,7 +93,7 @@ INSERT DATA {{
     url = f"{_branch_url(config, POLICIES_BRANCH)}/update"
     headers = {**auth_headers(token), "Content-Type": "application/sparql-update"}
 
-    response = requests.post(url, headers=headers, data=sparql, timeout=30)
+    response = requests.post(url, headers=headers, data=sparql, timeout=HTTP_TIMEOUT)
     if response.status_code not in (200, 201, 204):
         raise FlexoError(f"Failed to declare policy: {response.status_code} {response.text}")
 
@@ -142,7 +142,7 @@ WHERE {{
         "Accept": "application/sparql-results+json",
     }
 
-    response = requests.post(url, headers=headers, data=sparql, timeout=30)
+    response = requests.post(url, headers=headers, data=sparql, timeout=HTTP_TIMEOUT)
     if response.status_code != 200:
         raise FlexoError(f"Failed to get policy: {response.status_code} {response.text}")
 
@@ -299,7 +299,7 @@ def export_policy(
         "Accept": "text/turtle",
     }
 
-    response = requests.post(url, headers=headers, data=construct_query, timeout=60)
+    response = requests.post(url, headers=headers, data=construct_query, timeout=HTTP_TIMEOUT)
     if response.status_code != 200:
         raise FlexoError(f"Export failed: {response.status_code} {response.text}")
 

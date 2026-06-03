@@ -3,7 +3,7 @@
 import requests
 from typing import Optional
 
-from flexo_poc.config import InstanceConfig
+from flexo_poc.config import InstanceConfig, HTTP_TIMEOUT
 
 
 class AuthError(Exception):
@@ -33,7 +33,7 @@ def get_token(config: InstanceConfig) -> str:
         response = requests.get(
             f"{config.auth_url}/login",
             auth=(config.username, config.password),
-            timeout=30,
+            timeout=HTTP_TIMEOUT,
         )
         response.raise_for_status()
         data = response.json()
