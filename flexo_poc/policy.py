@@ -172,92 +172,109 @@ WHERE {{
     }
 
 
+def _discourse_predicate_uris() -> list[str]:
+    """Expand the prefixed DISCOURSE_PREDICATES to full URIs (back-compat default)."""
+    uris = []
+    for p in DISCOURSE_PREDICATES:
+        if p.startswith("dg:"):
+            uris.append(f"http://example.org/dg/1.0/{p[3:]}")
+        elif p.startswith("eng:"):
+            uris.append(f"http://example.org/eng/1.0/{p[4:]}")
+    return uris
+
+
 def build_edge_bounded_construct(
     source_graph: str,
     include_types: list[str],
     exclude_nodes: Optional[list[str]] = None,
+    edge_predicates: Optional[list[str]] = None,
+    stub_types: Optional[list[str]] = None,
 ) -> str:
-    """Build a SPARQL CONSTRUCT query with edge-bounding.
+    """Build a SPARQL CONSTRUCT projection over a source branch.
 
-    The query ensures:
-    - Only nodes of included types are exported
-    - Excluded nodes are never exported
-    - Edges are only exported when both endpoints are permitted
+    - include_types : full export (all non-bounded props), edge-bounded on edge_predicates.
+    - stub_types    : export only rdf:type + rdfs:label (identity, no payload/prose).
+    - edge_predicates : relations subject to edge-bounding (object must also be permitted).
+                        Defaults to the discourse predicate set; pass [] to disable bounding.
+    - exclude_nodes : node URIs never exported.
+
+    Permitted set (for edge-bounding) = instances of include_types ∪ stub_types − exclude_nodes.
 
     Parameters
     ----------
     source_graph : str
-        URI of the source graph to query.
+        URI of the source graph (informational; Flexo uses the branch as context).
     include_types : list[str]
-        Full URIs of types to include.
+        Full URIs of types to export in full.
     exclude_nodes : list[str], optional
         Full URIs of nodes to exclude.
+    edge_predicates : list[str], optional
+        Full URIs of relations to edge-bound. None => discourse default; [] => no bounding.
+    stub_types : list[str], optional
+        Full URIs of types to export as stubs (rdf:type + rdfs:label only).
 
     Returns
     -------
     str
         SPARQL CONSTRUCT query string.
     """
-    # Build type filter (IN clause)
-    type_list = ", ".join(f"<{t}>" for t in include_types)
+    exclude_nodes = exclude_nodes or []
+    stub_types = stub_types or []
+    if edge_predicates is None:
+        edge_predicates = _discourse_predicate_uris()
 
-    # Build exclusion filter
+    include_list = ", ".join(f"<{t}>" for t in include_types)
+    permitted_list = ", ".join(f"<{t}>" for t in (include_types + stub_types))
+    edge_pred_list = ", ".join(f"<{p}>" for p in edge_predicates)
+
     exclude_filter = ""
-    if exclude_nodes:
-        exclude_list = ", ".join(f"<{uri}>" for uri in exclude_nodes)
-        exclude_filter = f"FILTER(?node NOT IN ({exclude_list}))"
-
-    # Build the edge-bounding filter
-    # For discourse predicates, the object must also be in the permitted set
-    discourse_pred_list = ", ".join(
-        f"<http://example.org/{p.replace(':', '/1.0/')}>"
-        for p in DISCOURSE_PREDICATES
-    )
-
-    # Reconstruct proper URIs for discourse predicates
-    discourse_uris = []
-    for p in DISCOURSE_PREDICATES:
-        if p.startswith("dg:"):
-            discourse_uris.append(f"<http://example.org/dg/1.0/{p[3:]}>")
-        elif p.startswith("eng:"):
-            discourse_uris.append(f"<http://example.org/eng/1.0/{p[4:]}>")
-    discourse_pred_list = ", ".join(discourse_uris)
-
     exclude_obj_filter = ""
     if exclude_nodes:
-        exclude_obj_list = ", ".join(f"<{uri}>" for uri in exclude_nodes)
-        exclude_obj_filter = f"FILTER(?o NOT IN ({exclude_obj_list}))"
+        excl = ", ".join(f"<{u}>" for u in exclude_nodes)
+        exclude_filter = f"FILTER(?node NOT IN ({excl}))"
+        exclude_obj_filter = f"FILTER(?o NOT IN ({excl}))"
 
-    # Note: Flexo branch is the graph context; no FROM clause needed
-    query = f"""{SPARQL_PREFIXES}
+    if edge_pred_list:
+        edge_filter = f"""FILTER(
+        isLiteral(?o) ||
+        ?p NOT IN ({edge_pred_list}) ||
+        EXISTS {{
+            ?o a ?oType .
+            FILTER(?oType IN ({permitted_list}))
+            {exclude_obj_filter}
+        }}
+    )"""
+    else:
+        edge_filter = ""
+
+    where = f"""    {{
+        ?node a ?type .
+        FILTER(?type IN ({include_list}))
+        {exclude_filter}
+        ?node ?p ?o .
+        {edge_filter}
+    }}"""
+
+    if stub_types:
+        stub_list = ", ".join(f"<{t}>" for t in stub_types)
+        where += f""" UNION
+    {{
+        ?node a ?stubType .
+        FILTER(?stubType IN ({stub_list}))
+        {exclude_filter}
+        ?node ?p ?o .
+        FILTER(?p IN (rdf:type, rdfs:label))
+    }}"""
+
+    return f"""{SPARQL_PREFIXES}
 
 CONSTRUCT {{
     ?node ?p ?o .
 }}
 WHERE {{
-    # Node must be of included type
-    ?node a ?type .
-    FILTER(?type IN ({type_list}))
-
-    # Node must not be excluded
-    {exclude_filter}
-
-    # Get all properties of the node
-    ?node ?p ?o .
-
-    # Edge-bounding: if predicate is a discourse relation, object must also be permitted
-    FILTER(
-        isLiteral(?o) ||
-        ?p NOT IN ({discourse_pred_list}) ||
-        EXISTS {{
-            ?o a ?oType .
-            FILTER(?oType IN ({type_list}))
-            {exclude_obj_filter}
-        }}
-    )
+{where}
 }}
 """
-    return query
 
 
 def export_policy(
