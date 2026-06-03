@@ -237,3 +237,20 @@ class TestGeneralizedConstruct:
         assert "http://example.org/dg/1.0/supports" in q
         assert "EXISTS" in q
         assert "UNION" not in q
+
+
+class TestProfiles:
+    def test_discourse_profile_shape(self):
+        from flexo_poc.policy import DISCOURSE_EVIDENCE_PROFILE as p
+        assert p["include_types"] == ["http://example.org/dg/1.0/Evidence"]
+        assert p["stub_types"] == []
+        assert p["edge_predicates"] is None  # None => default discourse bounding
+
+    def test_ant_profile_shape(self):
+        from flexo_poc.policy import ANT_COMPARISON_PROFILE as p
+        A = "https://w3id.org/ant#"
+        assert f"{A}Characterization" in p["include_types"]
+        assert f"{A}Network" in p["include_types"]
+        assert f"{A}Translation" in p["include_types"]
+        assert p["stub_types"] == [f"{A}Actant", f"{A}Practice"]
+        assert p["edge_predicates"] == []

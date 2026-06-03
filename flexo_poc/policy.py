@@ -32,6 +32,39 @@ DISCOURSE_PREDICATES = frozenset([
 ])
 
 
+# Namespace bases used by sharing profiles
+DG_NS = "http://example.org/dg/1.0/"
+ANT_NS = "https://w3id.org/ant#"
+
+# A sharing profile is a dict of the four projection fields. `edge_predicates=None`
+# means "use the default discourse bounding"; `[]` means "no edge-bounding".
+DISCOURSE_EVIDENCE_PROFILE = {
+    "include_types": [f"{DG_NS}Evidence"],
+    "stub_types": [],
+    "edge_predicates": None,
+}
+
+# Comparison projection for the ant-rdf material-semiotics ontology: share the
+# perspective-scoped structure needed to compile a cross-reading comparison
+# (perspective, network, translation + moments, characterizations) in full, while
+# exporting actants and practices as stubs (rdf:type + rdfs:label only) so that no
+# actant description prose leaves the source instance.
+ANT_COMPARISON_PROFILE = {
+    "include_types": [
+        f"{ANT_NS}Characterization",
+        f"{ANT_NS}Network",
+        f"{ANT_NS}Translation",
+        f"{ANT_NS}Problematization",
+        f"{ANT_NS}Interessement",
+        f"{ANT_NS}Enrolment",
+        f"{ANT_NS}Mobilization",
+        f"{ANT_NS}Perspective",
+    ],
+    "stub_types": [f"{ANT_NS}Actant", f"{ANT_NS}Practice"],
+    "edge_predicates": [],
+}
+
+
 def declare_sharing_policy(
     config: InstanceConfig,
     token: str,
