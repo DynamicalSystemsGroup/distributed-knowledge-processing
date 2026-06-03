@@ -65,6 +65,11 @@ ANT_COMPARISON_PROFILE = {
 }
 
 
+def _term(t: str) -> str:
+    """Render an RDF term for SPARQL: wrap full URIs in <>, leave prefixed names as-is."""
+    return f"<{t}>" if t.startswith(("http://", "https://", "urn:")) else t
+
+
 def declare_sharing_policy(
     config: InstanceConfig,
     token: str,
@@ -72,6 +77,8 @@ def declare_sharing_policy(
     grantee_uri: str,
     include_types: list[str],
     exclude_nodes: Optional[list[str]] = None,
+    edge_predicates: Optional[list[str]] = None,
+    stub_types: Optional[list[str]] = None,
 ) -> str:
     """Declare a sharing policy in the policies branch.
 
@@ -86,9 +93,14 @@ def declare_sharing_policy(
     grantee_uri : str
         URI of the agent being granted access.
     include_types : list[str]
-        RDF types to include (e.g., ['dg:Evidence']).
+        RDF types to export in full (full URIs or prefixed names).
     exclude_nodes : list[str], optional
         Node URIs to explicitly exclude.
+    edge_predicates : list[str], optional
+        Relations subject to edge-bounding. None => default discourse bounding;
+        [] => bounding explicitly disabled (persisted as dg:edgeBounding "none").
+    stub_types : list[str], optional
+        Types to export as stubs (rdf:type + rdfs:label only).
 
     Returns
     -------
@@ -100,7 +112,7 @@ def declare_sharing_policy(
 
     # Build include type triples
     include_triples = "\n        ".join(
-        f"dg:includesType {t} ;" for t in include_types
+        f"dg:includesType {_term(t)} ;" for t in include_types
     )
 
     # Build exclude node triples
@@ -108,6 +120,26 @@ def declare_sharing_policy(
     if exclude_nodes:
         exclude_triples = "\n        ".join(
             f"dg:excludesNode <{uri}> ;" for uri in exclude_nodes
+        )
+
+    # Build stub type triples
+    stub_triples = ""
+    if stub_types:
+        stub_triples = "\n        ".join(
+            f"dg:stubType {_term(t)} ;" for t in stub_types
+        )
+
+    # Edge-bounding: persist explicit predicates, or a "none" marker, or nothing
+    # (nothing => the default discourse predicate set is used at export time).
+    edge_triples = ""
+    edge_bounding_triple = ""
+    if edge_predicates is None:
+        pass
+    elif len(edge_predicates) == 0:
+        edge_bounding_triple = 'dg:edgeBounding "none" ;'
+    else:
+        edge_triples = "\n        ".join(
+            f"dg:edgePredicate {_term(p)} ;" for p in edge_predicates
         )
 
     sparql = f"""{SPARQL_PREFIXES}
@@ -119,6 +151,9 @@ INSERT DATA {{
         dg:sourceGraph <{config.local_graph_uri}> ;
         {include_triples}
         {exclude_triples}
+        {stub_triples}
+        {edge_triples}
+        {edge_bounding_triple}
         dg:created "{timestamp}"^^xsd:dateTime .
 }}
 """
@@ -157,7 +192,7 @@ def get_policy(
     """
     sparql = f"""{SPARQL_PREFIXES}
 
-SELECT ?policy ?grantee ?sourceGraph ?includeType ?excludeNode
+SELECT ?policy ?grantee ?sourceGraph ?includeType ?excludeNode ?stubType ?edgePred ?edgeBounding
 WHERE {{
     ?policy a dg:SharingPolicy ;
             dg:policyName "{policy_name}" ;
@@ -165,6 +200,9 @@ WHERE {{
             dg:sourceGraph ?sourceGraph .
     OPTIONAL {{ ?policy dg:includesType ?includeType }}
     OPTIONAL {{ ?policy dg:excludesNode ?excludeNode }}
+    OPTIONAL {{ ?policy dg:stubType ?stubType }}
+    OPTIONAL {{ ?policy dg:edgePredicate ?edgePred }}
+    OPTIONAL {{ ?policy dg:edgeBounding ?edgeBounding }}
 }}
 """
 
@@ -190,11 +228,20 @@ WHERE {{
 
     include_types = set()
     exclude_nodes = set()
+    stub_types = set()
+    edge_predicates = set()
+    edge_bounding = None
     for row in bindings:
         if "includeType" in row:
             include_types.add(row["includeType"]["value"])
         if "excludeNode" in row:
             exclude_nodes.add(row["excludeNode"]["value"])
+        if "stubType" in row:
+            stub_types.add(row["stubType"]["value"])
+        if "edgePred" in row:
+            edge_predicates.add(row["edgePred"]["value"])
+        if "edgeBounding" in row:
+            edge_bounding = row["edgeBounding"]["value"]
 
     return {
         "uri": policy_uri,
@@ -202,6 +249,9 @@ WHERE {{
         "source_graph": source_graph,
         "include_types": list(include_types),
         "exclude_nodes": list(exclude_nodes),
+        "stub_types": list(stub_types),
+        "edge_predicates": list(edge_predicates),
+        "edge_bounding": edge_bounding,
     }
 
 
