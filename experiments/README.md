@@ -17,8 +17,25 @@ Each experiment directory contains:
 | --- | --- | --- | --- | --- | --- |
 | 1 | [Polycentric sharing demo](01-polycentric-sharing-demo/) | 2× Flexo MMS (Alice + Bob), Colima/Rosetta | Can one agent share policy-bounded, provenance-tracked evidence with another autonomous instance? | ✅ Reproduced 2026-06-02 | [log](01-polycentric-sharing-demo/run-output-20260602.log) |
 | 2 | [Hybrid cloud + local sharing](02-hybrid-cloud-local-sharing/) | hosted try-layer1 (Alice) + local Flexo (Bob) | Do the same sharing semantics hold across heterogeneous deployments (cloud + local, token vs LDAP auth)? | ✅ Reproduced 2026-06-02 | [log](02-hybrid-cloud-local-sharing/run-output-20260602.log) |
+| 3 | [koi: two ANT readings, collaborative compare](03-koi-two-readings-collaboration/) | local Flexo (architectural) + hosted try-layer1 (ethnographic) | Can two readings sharing actant IRIs be compared across instances without collapsing into one perspective, sharing only a projection? | ✅ Reproduced 2026-06-02 | [log](03-koi-two-readings-collaboration/run-output-20260602.log) |
 
 ## Findings
+
+### Experiment 3 — Common referents, distinct readings (the seam), via a generalized policy
+
+Two real ANT readings of the koi field site — mzargham's *architectural* (local) and Ellie Rennie's
+*ethnographic* (hosted try-layer1) — were collaboratively compared while each shared only a
+projection of their reading. The two readings legitimately share actant IRIs; the comparison joins on
+those shared referents while keeping the readings distinct via perspective-scoped characterizations
+(`ant:withinNetwork`). Both sides independently derived the **same** comparison (equal brief bodies);
+the merged view kept **2 perspectives / 2 networks** with a shared actant characterized in both (no
+collapse); and actant prose was redacted (stubs only). Findings: **diverge** on
+`beneficiary-org-members` and `integration-teams`, **converge** on `research-collaborators`,
+single-frame actants per reading. This also validated the **generalized sharing policy** (Approach B):
+a third, unrelated ontology (`ant:`) flowed through the same mechanism by selecting
+`ANT_COMPARISON_PROFILE` — Experiments 1–2 use `DISCOURSE_EVIDENCE_PROFILE`. Ontology feedback (e.g.
+analysis prose sharing `dcterms:description` with structural description) is recorded in the
+experiment README, not patched. See [03-koi-two-readings-collaboration](03-koi-two-readings-collaboration/).
 
 ### Experiment 1 — Polycentric sharing works as designed
 
