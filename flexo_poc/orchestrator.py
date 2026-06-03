@@ -262,6 +262,8 @@ class PolycentricOrchestrator:
         grantee_name: str,
         include_types: list[str],
         exclude_nodes: Optional[list[str]] = None,
+        edge_predicates: Optional[list[str]] = None,
+        stub_types: Optional[list[str]] = None,
     ) -> str:
         """Declare a sharing policy.
 
@@ -274,9 +276,13 @@ class PolycentricOrchestrator:
         grantee_name : str
             Name of the grantee instance.
         include_types : list[str]
-            RDF types to include (e.g., ['dg:Evidence']).
+            RDF types to export in full.
         exclude_nodes : list[str], optional
             Node URIs to exclude.
+        edge_predicates : list[str], optional
+            Relations subject to edge-bounding. None => discourse default; [] => disabled.
+        stub_types : list[str], optional
+            Types to export as stubs (rdf:type + rdfs:label only).
 
         Returns
         -------
@@ -290,6 +296,8 @@ class PolycentricOrchestrator:
             grantee_config.agent_uri,
             include_types,
             exclude_nodes,
+            edge_predicates=edge_predicates,
+            stub_types=stub_types,
         )
 
     def get_policy(
