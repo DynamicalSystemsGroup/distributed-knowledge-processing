@@ -254,3 +254,29 @@ class TestProfiles:
         assert f"{A}Translation" in p["include_types"]
         assert p["stub_types"] == [f"{A}Actant", f"{A}Practice"]
         assert p["edge_predicates"] == []
+
+
+class TestAntProjectionConstruct:
+    """The ANT comparison projection builds a stub+full CONSTRUCT with no bounding."""
+
+    ANT = "https://w3id.org/ant#"
+
+    def _q(self):
+        from flexo_poc.policy import build_edge_bounded_construct, ANT_COMPARISON_PROFILE
+        return build_edge_bounded_construct(
+            source_graph="urn:koi",
+            include_types=ANT_COMPARISON_PROFILE["include_types"],
+            stub_types=ANT_COMPARISON_PROFILE["stub_types"],
+            edge_predicates=ANT_COMPARISON_PROFILE["edge_predicates"],
+        )
+
+    def test_characterizations_fully_exported_no_bounding(self):
+        q = self._q()
+        assert f"<{self.ANT}Characterization>" in q
+        assert "EXISTS" not in q  # no edge-bounding for ANT projection
+
+    def test_actants_and_practices_are_stubbed(self):
+        q = self._q()
+        assert f"<{self.ANT}Actant>" in q
+        assert f"<{self.ANT}Practice>" in q
+        assert "FILTER(?p IN (rdf:type, rdfs:label))" in q
