@@ -47,6 +47,7 @@ from flexo_poc.config import InstanceConfig, BOB_CONFIG, ORG_NAME
 from flexo_poc.orchestrator import PolycentricOrchestrator
 from flexo_poc.auth import AuthError
 from flexo_poc.operations import FlexoError
+from flexo_poc.policy import DISCOURSE_EVIDENCE_PROFILE
 
 
 def print_section(title: str):
@@ -117,7 +118,10 @@ def main():
     # ---- Act 2: Alice declares the sharing policy ----
     print_section("Act 2: Alice Declares Sharing Policy")
     policy_uri = orch.declare_policy("alice", "evidence-sharing", "bob",
-                                     include_types=["dg:Evidence"], exclude_nodes=[e2])
+                                     include_types=DISCOURSE_EVIDENCE_PROFILE["include_types"],
+                                     stub_types=DISCOURSE_EVIDENCE_PROFILE["stub_types"],
+                                     edge_predicates=DISCOURSE_EVIDENCE_PROFILE["edge_predicates"],
+                                     exclude_nodes=[e2])
     print(f"  policy: {policy_uri}  (include dg:Evidence, exclude E2)")
 
     # ---- Act 3: Share cloud -> local ----
