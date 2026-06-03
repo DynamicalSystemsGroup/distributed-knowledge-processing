@@ -384,11 +384,22 @@ def export_policy(
     # Get policy definition
     policy = get_policy(config, token, policy_name)
 
+    # Resolve edge-bounding: explicit "none" marker disables it; stored predicates
+    # are used as-is; otherwise (nothing stored) fall back to the discourse default.
+    if policy.get("edge_bounding") == "none":
+        edge_predicates_arg = []
+    elif policy["edge_predicates"]:
+        edge_predicates_arg = policy["edge_predicates"]
+    else:
+        edge_predicates_arg = None
+
     # Build CONSTRUCT query
     construct_query = build_edge_bounded_construct(
         source_graph=policy["source_graph"],
         include_types=policy["include_types"],
         exclude_nodes=policy["exclude_nodes"],
+        edge_predicates=edge_predicates_arg,
+        stub_types=policy["stub_types"],
     )
 
     # Execute CONSTRUCT
