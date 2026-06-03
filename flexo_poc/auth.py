@@ -29,6 +29,10 @@ def get_token(config: InstanceConfig) -> str:
     AuthError
         If authentication fails.
     """
+    # Static-token mode: hosted Layer1 services (e.g. try-layer1) accept a
+    # pre-issued bearer token directly, with no LDAP /login step.
+    if config.token:
+        return config.token
     try:
         response = requests.get(
             f"{config.auth_url}/login",
