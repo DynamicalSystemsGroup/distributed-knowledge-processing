@@ -1,3 +1,105 @@
+# Session Log: 2026-06-04
+
+## Actions Taken
+
+### 1. PR #1 Review (`polycentric-experiments` branch)
+- Fetched remote changes and reviewed PR #1 from mzargham
+- **Scope:** 16 commits, 27 files, +3389/-79 lines
+- Reviewed all three experiments and core library changes:
+  - **Experiment 1:** Local two-instance demo (Alice + Bob)
+  - **Experiment 2:** Hybrid cloud + local (try-layer1 + local Bob)
+  - **Experiment 3:** koi ANT readings with "seam" pattern
+- Ran offline test suite: **114 tests passed** (core) + **5/8 passed** (Exp 3, 3 skipped requiring ant-rdf)
+- Verified all 5 Copilot review comments were addressed in commit `24830e4`
+- Posted approval review to PR #1
+
+### 2. Working Model Analysis
+- Analyzed mzargham's branch to infer conceptual model refinements
+- Identified 7 key updates to the project's internal working model:
+  1. Ontology-agnostic sharing (4-field projection model)
+  2. The "seam" as a design pattern (shared referent IRIs)
+  3. Stub types for "identity without payload"
+  4. Heterogeneous deployment as first-class
+  5. Non-collapse as verification criterion
+  6. Experiments as reproducible artifacts
+  7. Ontology feedback as findings, not fixes
+
+### 3. Local Guidance Convention Design
+- Discussed practice for managing private/internal working model documentation
+- Evaluated alternatives: `.claude/CLAUDE.md` vs `CLAUDE.local.md`
+- Adopted hybrid approach:
+  - `.claude/CLAUDE.md` for local working notes (gitignored)
+  - `CLAUDE.md` for version-controlled team guidance
+  - Supplement semantics (both apply, version-controlled wins on conflict)
+  - Coherence checks on commit/PR with promotion path
+
+### 4. PR #1 Merge
+- Merged PR #1 (`polycentric-experiments`) into main
+- Updated local main branch with merged changes
+
+### 5. PR #2 Creation (`working-model-guidance` branch)
+- Created new branch for Working Model and Local Guidance Convention
+- Added to `CLAUDE.md`:
+  - `## Working Model` — Core concepts, operational principles, model evolution
+  - `## Local Guidance Convention` — Two-tier guidance system, semantics, coherence checks
+- Updated `.gitignore`: `.claude/` → `**/.claude/` for nested directories
+- Pushed branch and created PR #2
+
+---
+
+## Decisions Made
+
+| Decision | Rationale |
+|----------|-----------|
+| **Approve PR #1** | Well-crafted: clean code, comprehensive tests, thorough docs, Copilot feedback addressed |
+| **Codify working model in CLAUDE.md** | Insights from PR review are valuable for team; promotes coherence |
+| **Use `.claude/` directories (not `.local.md`)** | Aligns with existing Claude Code practice; groups multiple local files |
+| **Supplement semantics** | Local guidance adds to, not overrides, version-controlled guidance |
+| **Coherence checks on commit/PR** | Catches drift between local and team guidance early |
+
+---
+
+## Key Concepts Documented
+
+### The Seam
+Shared referent IRIs that allow join across perspectives without collapsing them:
+- Common referents (e.g., actant IRIs) shared unchanged
+- Divergent readings in perspective-scoped structures
+- No `owl:sameAs` or alignment predicates needed
+
+### Sharing as Projection
+4-field model: `include_types`, `stub_types`, `edge_predicates`, `exclude_nodes`
+- Named profiles configure the mechanism for different ontologies
+- Stub types enable "identity without payload"
+
+### Non-Collapse Invariant
+Perspectives must remain distinct after merge/comparison:
+- Exactly N perspectives, N networks (no merged entities)
+- Comparisons are views, not new canonical artifacts
+
+---
+
+## Current State
+
+### Branches
+- `main` — Contains merged PR #1
+- `working-model-guidance` — PR #2 awaiting review
+
+### PRs
+- **PR #1** — Merged ✓
+- **PR #2** — Open, awaiting mzargham's review
+
+---
+
+## Next Steps
+
+1. **PR #2 review** — Await mzargham's review of Working Model and Local Guidance Convention
+2. **Merge PR #2** — After approval, merge to main
+3. **Future experiments** — Apply the documented model to new polycentric scenarios
+
+---
+---
+
 # Session Log: 2026-06-01
 
 ## Actions Taken
