@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from flexo_poc.orchestrator import PolycentricOrchestrator
 from flexo_poc.auth import AuthError
 from flexo_poc.operations import FlexoError
+from flexo_poc.policy import DISCOURSE_EVIDENCE_PROFILE
 
 
 def print_section(title: str):
@@ -173,7 +174,9 @@ def main():
         "alice",
         "evidence-sharing",
         "bob",
-        include_types=["dg:Evidence"],
+        include_types=DISCOURSE_EVIDENCE_PROFILE["include_types"],
+        stub_types=DISCOURSE_EVIDENCE_PROFILE["stub_types"],
+        edge_predicates=DISCOURSE_EVIDENCE_PROFILE["edge_predicates"],
         exclude_nodes=[e2],
     )
     print(f"  Created policy: {policy_uri}")

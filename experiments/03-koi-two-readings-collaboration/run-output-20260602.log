@@ -1,0 +1,47 @@
+
+================================================================
+Act 0–2: authenticate, set up, author both readings (verbatim)
+================================================================
+  mzargham (local)  : http://localhost:8080
+  erennie  (hosted) : https://try-layer1.starforge.app
+  org (both)        : koi-expt3-20260602
+  [OK] authenticated (local LDAP + hosted token)
+  [OK] architectural -> local master ; ethnographic -> remote master
+
+================================================================
+Act 3: mutual permissioning (ANT_COMPARISON_PROFILE)
+================================================================
+  [OK] both declared koi-comparison projection policies (no full access)
+
+================================================================
+Act 4: bidirectional publish into read-only ingested-* branches
+================================================================
+  [OK] architectural -> https://w3id.org/ant/agent/erennie/graph/ingested-mzargham
+  [OK] ethnographic  -> https://w3id.org/ant/agent/mzargham/graph/ingested-erennie
+
+================================================================
+Act 5: each side compiles the comparison (own + peer projection)
+================================================================
+  [OK] wrote comparison-local-mzargham + comparison-remote-erennie briefs
+
+  Local comparison (actant pivot):
+    Members of beneficiary organizations arch=['Intermediary'] ethno=['Mediator'] -> diverge
+    Chief engineer                   arch=['Spokesperson'] ethno=— -> single-frame
+    University ethics committees     arch=— ethno=['ObligatoryPassagePoint'] -> single-frame
+    Ethnographers                    arch=— ethno=['Mediator', 'Spokesperson'] -> single-frame
+    Forget invocation (in-program)   arch=['Intermediary'] ethno=— -> single-frame
+    The Metagov contributor's forget invocation (subversive) arch=— ethno=['Mediator', 'Spokesperson'] -> single-frame
+    Integration teams                arch=['Mediator'] ethno=['Intermediary'] -> diverge
+    Research collaborators           arch=['Mediator'] ethno=['Mediator'] -> converge
+
+================================================================
+Act 6: equivalence + non-collapse + redaction checks
+================================================================
+  [OK] both briefs equivalent (identical bodies)
+  perspectives=2 networks=2 shared_actant_dual_characterized=True
+  [OK] readings did not collapse (2 perspectives, 2 networks, shared actant in both)
+  [OK] redaction verified: actants arrived as stubs (no description prose)
+
+================================================================
+Experiment 3 Complete
+================================================================

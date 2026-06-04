@@ -21,6 +21,7 @@ from flexo_poc.config import (
     POLICIES_BRANCH,
     ONTOLOGY_BRANCH,
     ingested_branch_name,
+    HTTP_TIMEOUT,
 )
 from flexo_poc.auth import auth_headers
 
@@ -65,7 +66,7 @@ def create_org(config: InstanceConfig, token: str) -> None:
     headers = {**auth_headers(token), "Content-Type": "text/turtle"}
     body = f'<> dct:title "{ORG_NAME}"@en .'
 
-    response = requests.put(url, headers=headers, data=body, timeout=30)
+    response = requests.put(url, headers=headers, data=body, timeout=HTTP_TIMEOUT)
     # 200 = created, 409 = already exists (both OK)
     if response.status_code not in (200, 201, 409):
         raise FlexoError(f"Failed to create org: {response.status_code} {response.text}")
@@ -77,7 +78,7 @@ def create_repo(config: InstanceConfig, token: str) -> None:
     headers = {**auth_headers(token), "Content-Type": "text/turtle"}
     body = f'<> dct:title "{REPO_NAME}"@en .'
 
-    response = requests.put(url, headers=headers, data=body, timeout=30)
+    response = requests.put(url, headers=headers, data=body, timeout=HTTP_TIMEOUT)
     if response.status_code not in (200, 201, 409):
         raise FlexoError(f"Failed to create repo: {response.status_code} {response.text}")
 
@@ -89,7 +90,7 @@ def create_branch(config: InstanceConfig, token: str, branch_name: str,
     headers = {**auth_headers(token), "Content-Type": "text/turtle"}
     body = f'<> dct:title "{branch_name}"@en .\n<> mms:ref <./{from_branch}> .'
 
-    response = requests.put(url, headers=headers, data=body, timeout=30)
+    response = requests.put(url, headers=headers, data=body, timeout=HTTP_TIMEOUT)
     if response.status_code not in (200, 201, 409):
         raise FlexoError(f"Failed to create branch {branch_name}: {response.status_code} {response.text}")
 
@@ -108,7 +109,7 @@ def load_ontology(config: InstanceConfig, token: str, ontology_turtle: str) -> N
     url = f"{_branch_url(config, ONTOLOGY_BRANCH)}/graph"
     headers = {**auth_headers(token), "Content-Type": "text/turtle"}
 
-    response = requests.put(url, headers=headers, data=ontology_turtle, timeout=60)
+    response = requests.put(url, headers=headers, data=ontology_turtle, timeout=HTTP_TIMEOUT)
     if response.status_code not in (200, 201):
         raise FlexoError(f"Failed to load ontology: {response.status_code} {response.text}")
 
@@ -197,7 +198,7 @@ INSERT DATA {{
     url = f"{_branch_url(config, branch)}/update"
     headers = {**auth_headers(token), "Content-Type": "application/sparql-update"}
 
-    response = requests.post(url, headers=headers, data=sparql, timeout=30)
+    response = requests.post(url, headers=headers, data=sparql, timeout=HTTP_TIMEOUT)
     if response.status_code not in (200, 201, 204):
         raise FlexoError(f"Failed to add node: {response.status_code} {response.text}")
 
@@ -240,7 +241,7 @@ INSERT DATA {{
     url = f"{_branch_url(config, branch)}/update"
     headers = {**auth_headers(token), "Content-Type": "application/sparql-update"}
 
-    response = requests.post(url, headers=headers, data=sparql, timeout=30)
+    response = requests.post(url, headers=headers, data=sparql, timeout=HTTP_TIMEOUT)
     if response.status_code not in (200, 201, 204):
         raise FlexoError(f"Failed to add edge: {response.status_code} {response.text}")
 
@@ -286,7 +287,7 @@ INSERT DATA {{
     url = f"{_branch_url(config, branch)}/update"
     headers = {**auth_headers(token), "Content-Type": "application/sparql-update"}
 
-    response = requests.post(url, headers=headers, data=sparql, timeout=30)
+    response = requests.post(url, headers=headers, data=sparql, timeout=HTTP_TIMEOUT)
     if response.status_code not in (200, 201, 204):
         raise FlexoError(f"Failed to add literal: {response.status_code} {response.text}")
 
@@ -342,7 +343,7 @@ WHERE {{
         "Accept": "application/sparql-results+json",
     }
 
-    response = requests.post(url, headers=headers, data=sparql, timeout=30)
+    response = requests.post(url, headers=headers, data=sparql, timeout=HTTP_TIMEOUT)
     if response.status_code != 200:
         raise FlexoError(f"Query failed: {response.status_code} {response.text}")
 
@@ -376,7 +377,7 @@ def get_graph(
     url = f"{_branch_url(config, branch)}/graph"
     headers = {**auth_headers(token), "Accept": accept}
 
-    response = requests.get(url, headers=headers, timeout=60)
+    response = requests.get(url, headers=headers, timeout=HTTP_TIMEOUT)
     if response.status_code != 200:
         raise FlexoError(f"Failed to get graph: {response.status_code} {response.text}")
 
@@ -405,7 +406,7 @@ def put_graph(
     url = f"{_branch_url(config, branch)}/graph"
     headers = {**auth_headers(token), "Content-Type": "text/turtle"}
 
-    response = requests.put(url, headers=headers, data=turtle_data, timeout=60)
+    response = requests.put(url, headers=headers, data=turtle_data, timeout=HTTP_TIMEOUT)
     if response.status_code not in (200, 201):
         raise FlexoError(f"Failed to put graph: {response.status_code} {response.text}")
 
@@ -441,7 +442,7 @@ def sparql_construct(
         "Accept": "text/turtle",
     }
 
-    response = requests.post(url, headers=headers, data=construct_query, timeout=60)
+    response = requests.post(url, headers=headers, data=construct_query, timeout=HTTP_TIMEOUT)
     if response.status_code != 200:
         raise FlexoError(f"CONSTRUCT failed: {response.status_code} {response.text}")
 

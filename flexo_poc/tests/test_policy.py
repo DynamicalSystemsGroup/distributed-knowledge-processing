@@ -191,3 +191,92 @@ class TestEdgeBoundingLogic:
         )
         # Should filter ?o NOT IN for excluded nodes in EXISTS clause
         assert f"?o NOT IN (<{excluded}>)" in query or excluded in query
+
+
+class TestGeneralizedConstruct:
+    """Generalized projection: stub_types and configurable edge_predicates."""
+
+    ANT = "https://w3id.org/ant#"
+
+    def test_stub_types_emit_only_type_and_label(self):
+        q = build_edge_bounded_construct(
+            source_graph="urn:x",
+            include_types=[f"{self.ANT}Characterization"],
+            stub_types=[f"{self.ANT}Actant"],
+            edge_predicates=[],
+        )
+        # stub block restricts predicates to rdf:type / rdfs:label
+        assert "UNION" in q
+        assert "FILTER(?p IN (rdf:type, rdfs:label))" in q
+        assert f"<{self.ANT}Actant>" in q
+
+    def test_empty_edge_predicates_disables_edge_bounding(self):
+        q = build_edge_bounded_construct(
+            source_graph="urn:x",
+            include_types=[f"{self.ANT}Characterization"],
+            edge_predicates=[],
+        )
+        # No edge-bounding EXISTS block when edge_predicates is empty
+        assert "EXISTS" not in q
+
+    def test_custom_edge_predicates_are_used(self):
+        q = build_edge_bounded_construct(
+            source_graph="urn:x",
+            include_types=[f"{self.ANT}Network"],
+            edge_predicates=[f"{self.ANT}characterizes"],
+        )
+        assert f"<{self.ANT}characterizes>" in q
+        assert "EXISTS" in q
+
+    def test_backcompat_default_still_edge_bounds_discourse(self):
+        # Defaults (no stub_types, no edge_predicates) == original discourse behavior
+        q = build_edge_bounded_construct(
+            source_graph="urn:x",
+            include_types=["http://example.org/dg/1.0/Evidence"],
+        )
+        assert "http://example.org/dg/1.0/supports" in q
+        assert "EXISTS" in q
+        assert "UNION" not in q
+
+
+class TestProfiles:
+    def test_discourse_profile_shape(self):
+        from flexo_poc.policy import DISCOURSE_EVIDENCE_PROFILE as p
+        assert p["include_types"] == ["http://example.org/dg/1.0/Evidence"]
+        assert p["stub_types"] == []
+        assert p["edge_predicates"] is None  # None => default discourse bounding
+
+    def test_ant_profile_shape(self):
+        from flexo_poc.policy import ANT_COMPARISON_PROFILE as p
+        A = "https://w3id.org/ant#"
+        assert f"{A}Characterization" in p["include_types"]
+        assert f"{A}Network" in p["include_types"]
+        assert f"{A}Translation" in p["include_types"]
+        assert p["stub_types"] == [f"{A}Actant", f"{A}Practice"]
+        assert p["edge_predicates"] == []
+
+
+class TestAntProjectionConstruct:
+    """The ANT comparison projection builds a stub+full CONSTRUCT with no bounding."""
+
+    ANT = "https://w3id.org/ant#"
+
+    def _q(self):
+        from flexo_poc.policy import build_edge_bounded_construct, ANT_COMPARISON_PROFILE
+        return build_edge_bounded_construct(
+            source_graph="urn:koi",
+            include_types=ANT_COMPARISON_PROFILE["include_types"],
+            stub_types=ANT_COMPARISON_PROFILE["stub_types"],
+            edge_predicates=ANT_COMPARISON_PROFILE["edge_predicates"],
+        )
+
+    def test_characterizations_fully_exported_no_bounding(self):
+        q = self._q()
+        assert f"<{self.ANT}Characterization>" in q
+        assert "EXISTS" not in q  # no edge-bounding for ANT projection
+
+    def test_actants_and_practices_are_stubbed(self):
+        q = self._q()
+        assert f"<{self.ANT}Actant>" in q
+        assert f"<{self.ANT}Practice>" in q
+        assert "FILTER(?p IN (rdf:type, rdfs:label))" in q

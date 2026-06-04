@@ -1,0 +1,32 @@
+============================================================
+Polycentric Discourse Graph - Instance Setup
+============================================================
+
+Authenticating to instances...
+  [OK] Alice (instance-a) authenticated
+  [OK] Bob (instance-b) authenticated
+
+Setting up Alice's instance (instance-a)...
+  [OK] Org 'discourse' created
+  [OK] Repo 'knowledge' created
+  [OK] Branches created (main, policies, ontology)
+  [OK] Ontologies loaded
+
+Setting up Bob's instance (instance-b)...
+  [OK] Org 'discourse' created
+  [OK] Repo 'knowledge' created
+  [OK] Branches created (main, policies, ontology)
+  [OK] Ontologies loaded
+
+============================================================
+Setup complete!
+============================================================
+
+Next steps:
+  1. Run the demo: python scripts/demo.py
+  2. Or use the orchestrator interactively:
+
+     from flexo_poc.orchestrator import PolycentricOrchestrator
+     orchestrator = PolycentricOrchestrator()
+     orchestrator.authenticate_all()
+

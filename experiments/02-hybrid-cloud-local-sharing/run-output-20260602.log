@@ -1,0 +1,64 @@
+
+============================================================
+Experiment 2: Hybrid Polycentric Sharing (cloud Alice + local Bob)
+============================================================
+
+Alice (hosted): https://try-layer1.starforge.app  [token auth]
+Bob   (local):  http://localhost:8180  [LDAP /login]
+Org name (both): discourse-expt2-20260602
+
+Authenticating...
+  [OK] Alice (hosted) token accepted; Bob (local) authenticated
+
+Setting up both instances (org/repo/branches/ontology)...
+  [OK] alice set up
+  [OK] bob set up
+
+============================================================
+Act 1: Alice Builds Her Discourse Graph (hosted)
+============================================================
+
+  Q1: http://alice.example.org/node/question-c2e7048c
+  C1: http://alice.example.org/node/claim-483e82d3
+  E1: http://alice.example.org/node/evidence-d9643ee1
+  E2: http://alice.example.org/node/evidence-1fb8fbc6
+  D1: http://alice.example.org/node/decision-1e6906e4
+  Q2: http://alice.example.org/node/question-223118de
+  edges added (incl. hidden E2 --supports--> C1)
+
+============================================================
+Act 2: Alice Declares Sharing Policy
+============================================================
+
+  policy: http://alice.example.org/policy/evidence-sharing  (include dg:Evidence, exclude E2)
+
+============================================================
+Act 3: Alice (cloud) Shares Evidence with Bob (local)
+============================================================
+
+  ingested into Bob: http://bob.example.org/graph/ingested-alice
+
+============================================================
+Act 4: Bob Verifies Ingested Data (local)
+============================================================
+
+  [OK] E1 (DeltaV) is present
+  [OK] E2 (Schedule) is NOT present (correctly excluded)
+  [OK] Provenance triples present
+  [OK] Nodes marked as dg:IngestedNode
+
+============================================================
+Act 5: Bob Uses Shared Evidence (local)
+============================================================
+
+  Q3: http://bob.example.org/node/question-f4a95954
+  C2: http://bob.example.org/node/claim-f71563b7
+
+============================================================
+Experiment 2 Complete
+============================================================
+
+Polycentric sharing worked across HETEROGENEOUS deployments:
+  - Alice on hosted cloud Layer1 (https://try-layer1.starforge.app)
+  - Bob on local Flexo (http://localhost:8180)
+  - Policy-controlled, edge-bounded, provenance-tracked sharing intact.

@@ -3,7 +3,7 @@
 import requests
 from typing import Optional
 
-from flexo_poc.config import InstanceConfig
+from flexo_poc.config import InstanceConfig, HTTP_TIMEOUT
 
 
 class AuthError(Exception):
@@ -29,11 +29,15 @@ def get_token(config: InstanceConfig) -> str:
     AuthError
         If authentication fails.
     """
+    # Static-token mode: hosted Layer1 services (e.g. try-layer1) accept a
+    # pre-issued bearer token directly, with no LDAP /login step.
+    if config.token:
+        return config.token
     try:
         response = requests.get(
             f"{config.auth_url}/login",
             auth=(config.username, config.password),
-            timeout=30,
+            timeout=HTTP_TIMEOUT,
         )
         response.raise_for_status()
         data = response.json()

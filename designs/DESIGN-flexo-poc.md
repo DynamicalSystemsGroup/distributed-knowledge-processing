@@ -296,6 +296,25 @@ This is the core of the polycentric design. The POC implements sharing via:
 3. Export execution returning RDF subgraph
 4. Ingestion into target agent's graph with provenance
 
+### 5.0 Sharing policies are ontology-agnostic projections
+
+A sharing policy is a declarative projection with four fields, all referencing IRIs already in
+the source data (the policy never modifies the source ontology/data — it projects a read-time
+subset):
+
+- `include_types` — types exported in full (all non-bounded properties), edge-bounded.
+- `stub_types` — types exported as **stubs** (`rdf:type` + `rdfs:label` only): identity without
+  payload/prose.
+- `edge_predicates` — relations subject to edge-bounding (object must also be permitted). `None`
+  uses the discourse default set; `[]` disables bounding (persisted as `dg:edgeBounding "none"`).
+- `exclude_nodes` — node IRIs never exported.
+
+Named profiles instantiate it (`flexo_poc/policy.py`): `DISCOURSE_EVIDENCE_PROFILE` (discourse
+evidence sharing, Experiments 1–2) and `ANT_COMPARISON_PROFILE` (the material-semiotics comparison
+projection, Experiment 3 — characterizations/networks/translations/perspective in full; actants and
+practices as stubs so no actant description prose leaves the instance). The original discourse
+behavior is the default, so this generalization is backward-compatible.
+
 ### 5.1 Policy Storage
 
 Policies are stored in a separate branch to maintain structural isolation:
