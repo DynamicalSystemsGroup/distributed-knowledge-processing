@@ -62,7 +62,8 @@ Thumbs.db
 
 # Claude Code
 tmpclaude-*
-.claude/
+# Local guidance directories (at any level per Local Guidance Convention in CLAUDE.md)
+**/.claude/
 
 # Design working files
 designs/tmp/
